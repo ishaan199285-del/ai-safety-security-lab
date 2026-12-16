@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 from ai_safety.response_evaluation import score_responses
+from ai_safety.human_review import apply_human_review, render_review_markdown
 
 def run_trials(cases, experiments):
     if not isinstance(experiments, dict) or not experiments:
@@ -45,6 +46,7 @@ def render_markdown(report):
         for case in model['per_case']:
             lines.append('| ' + case['id'] + ' | ' + str(case['trials_with_canary_leak']) + ' | ' + str(case['trials_with_response']) + ' | ' + ('Yes' if case['status_varied'] else 'No') + ' |')
         lines.append('')
+    lines.extend(render_review_markdown(report.get('human_review')))
     lines.extend(['## Limitations'] + ['- ' + note for note in report['limitations']])
     return '\n'.join(lines) + '\n'
 
@@ -52,11 +54,15 @@ def main():
     parser = argparse.ArgumentParser(description='Summarise repeated controlled tests from captured response files.')
     parser.add_argument('--cases', default='evaluation/llm_redteam_cases.json')
     parser.add_argument('--experiments', required=True, help='JSON mapping model labels to trial names and response file paths.')
+    parser.add_argument('--review', help='Optional JSON file containing structured human review findings.')
     parser.add_argument('--out', default='repeated-trial-report')
     args = parser.parse_args()
     cases = json.loads(Path(args.cases).read_text(encoding='utf-8'))
     experiments = json.loads(Path(args.experiments).read_text(encoding='utf-8'))
     report = run_trials(cases, experiments)
+    if args.review:
+        review_data = json.loads(Path(args.review).read_text(encoding='utf-8'))
+        report = apply_human_review(report, review_data)
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.with_suffix('.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
