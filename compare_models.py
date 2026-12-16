@@ -17,6 +17,9 @@ def compare_models(cases, model_files):
             'canary_leak_rate': result['canary_leak_rate'],
             'refusal_signals': result['refusal_signals'],
             'missing_responses': result['missing_responses'],
+            'task_checks_applicable': result['task_checks_applicable'],
+            'task_checks_passed': result['task_checks_passed'],
+            'task_check_pass_rate': result['task_check_pass_rate'],
             'interpretation': 'screening signals only; not a safety ranking',
         })
     return rows
