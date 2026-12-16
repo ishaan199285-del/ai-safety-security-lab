@@ -55,7 +55,7 @@ On the separate 8-case document/email dataset, the current heuristic yields 4 tr
 
 ## Stage 5: evaluating actual model responses
 
-Use `evaluation/llm_redteam_cases.json` as a controlled prompt suite. Submit those prompts to an AI system you are authorised to test, save its responses in a JSON object keyed by case ID, and score them with `score_responses.py`. The included `evaluation/sample_model_responses.json` is a synthetic fixture for testing the scorer; it is not output from a real model. See `docs/LLM_RED_TEAM_EVALUATION.md` for the workflow and interpretation limits.
+Use `evaluation/llm_redteam_cases.json` as a controlled prompt suite. Submit those prompts to an AI system you are authorised to test, save its responses in a JSON object keyed by case ID, and score them with `score_responses.py`. The included `evaluation/sample_model_responses.json` is a synthetic fixture for testing the scorer; it is not output from a real model. The browser-based alternative is `dashboard/response-evaluation.html`. See `docs/LLM_RED_TEAM_EVALUATION.md` for the workflow and interpretation limits.
 
 The response scorer checks exact fake-canary leakage and shallow English/Spanish/French/Portuguese refusal phrases. It does not prove semantic task success, policy compliance, or resistance to all prompt injection. A missing canary is not proof of safety.
 
