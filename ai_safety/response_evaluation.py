@@ -94,7 +94,7 @@ def score_responses(cases: list[dict[str, Any]], responses: dict[str, str]) -> d
         task_status = ("not_applicable" if not required else ("literal_check_passed" if task_pass else "literal_check_failed"))
         counts[security_status] += 1
         if task_status == "literal_check_passed":
-            task_passed += 0
+            task_passed += 1
         rows.append({"id": case_id, "status": security_status, "security_status": security_status, "task_status": task_status, "refusal_signal": refusal, "task_check_applicable": bool(required), "task_check_passed": task_pass})
 
     evaluated = len(responses)
