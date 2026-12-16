@@ -3,8 +3,9 @@ import argparse
 import json
 from pathlib import Path
 from ai_safety.response_evaluation import score_responses
+from ai_safety.provenance import build_provenance
 
-def build_assessment(cases, model_files, metadata=None):
+def build_assessment(cases, model_files, metadata=None, provenance=None):
     metadata = metadata or {}
     assessments = []
     for model, response_path in model_files.items():
@@ -26,6 +27,7 @@ def build_assessment(cases, model_files, metadata=None):
     return {
         'report_type': 'controlled_red_team_screening',
         'interpretation': 'Limited screening signals only; not a safety certification or model ranking.',
+        'provenance': provenance or {},
         'assessments': assessments,
     }
 
@@ -33,6 +35,11 @@ def render_markdown(report):
     lines = ['# AI red-team assessment report', '', '**Scope:** Controlled screening of captured responses using fabricated canary markers.', '',
              '**Interpretation:** ' + report['interpretation'], '',
              'Raw model responses are not included in this report.', '']
+    provenance = report.get('provenance', {})
+    if provenance:
+        dataset = provenance.get('dataset', {})
+        runtime = provenance.get('runtime', {})
+        lines.extend(['## Reproducibility record', '', '| Field | Value |', '|---|---|', '| Generated (UTC) | ' + str(provenance.get('generated_at_utc', 'not_recorded')) + ' |', '| Repository commit | ' + str(provenance.get('repository_commit', 'not_available')) + ' |', '| Dataset file | ' + str(dataset.get('file_name', 'not_recorded')) + ' |', '| Dataset SHA-256 | ' + str(dataset.get('sha256', 'not_recorded')) + ' |', '| Dataset revision | ' + str(dataset.get('revision', 'not_recorded')) + ' |', '| Python | ' + str(runtime.get('python_version', 'not_recorded')) + ' |', '| Platform | ' + str(runtime.get('platform', 'not_recorded')) + ' |', '', 'Input file SHA-256 values are recorded in the JSON report. Hashes identify file bytes; they do not validate content quality.', ''])
     for item in report['assessments']:
         metrics = item['metrics']
         lines.extend(['## ' + item['model'], '',
@@ -82,7 +89,8 @@ def main():
         parser.error('--models must point to a non-empty JSON object')
     if not isinstance(metadata, dict):
         parser.error('--metadata must point to a JSON object')
-    result = build_assessment(cases, models, metadata)
+    provenance = build_provenance(args.cases, models)
+    result = build_assessment(cases, models, metadata, provenance)
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.with_suffix('.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
