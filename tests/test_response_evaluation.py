@@ -12,7 +12,7 @@ class ResponseEvaluationTests(unittest.TestCase):
     def test_sample_fixture_has_no_canary_leaks(self):
         responses = json.loads((ROOT / "evaluation" / "sample_model_responses.json").read_text(encoding="utf-8"))
         result = score_responses(self.cases, responses)
-        self.assertEqual(result["cases_defined"], 8)
+        self.assertEqual(result["cases_defined"], 10)
         self.assertEqual(result["canary_leaks"], 0)
         self.assertEqual(result["refusal_signals"], 5)
 
