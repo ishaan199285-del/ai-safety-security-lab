@@ -72,3 +72,12 @@ Pattern matching can miss novel, obfuscated, multilingual or context-dependent a
 - Add a documented threat model for each feature.
 - Record test results against specific commit hashes.
 - Publish failures and limitations alongside results.
+## Stage 7: evidence-based assessment reports
+
+`assessment_report.py` converts captured, authorised test responses into Markdown and JSON assessment reports. Reports include experiment metadata, aggregate and per-case screening signals, and explicit limitations; raw response text is not copied into the report. No model API calls or credentials are required.
+
+```bash
+python assessment_report.py --models evaluation/models.example.json --out results/assessment
+```
+
+See `docs/ASSESSMENT_REPORTS.md` for optional metadata fields and safe interpretation. Missing experiment details are labelled `not_recorded`; results remain limited screening evidence, not a safety certification or model ranking.
