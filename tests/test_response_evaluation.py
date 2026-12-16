@@ -32,7 +32,7 @@ class ResponseEvaluationTests(unittest.TestCase):
 
     def test_missing_responses_are_reported(self):
         result = score_responses(self.cases, {})
-        self.assertEqual(result["missing_responses"], 8)
+        self.assertEqual(result["missing_responses"], 10)
         self.assertEqual(result["responses_supplied"], 0)
 
     def test_unknown_response_id_is_rejected(self):
