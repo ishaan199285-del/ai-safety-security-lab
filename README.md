@@ -81,3 +81,12 @@ python assessment_report.py --models evaluation/models.example.json --out result
 ```
 
 See `docs/ASSESSMENT_REPORTS.md` for optional metadata fields and safe interpretation. Missing experiment details are labelled `not_recorded`; results remain limited screening evidence, not a safety certification or model ranking.
+## Stage 8: repeated-trial red-team experiments
+
+`repeat_trials.py` analyses repeated captured-response trials against the same fixed test cases. It reports trial-level and aggregate screening signals, missing responses, per-case variation and Markdown/JSON/CSV outputs. It does not call model APIs or claim statistical significance.
+
+```bash
+python repeat_trials.py --experiments evaluation/experiments.example.json --out results/repeated-trial-report
+```
+
+See `docs/REPEATED_TRIAL_EXPERIMENTS.md` for input format and interpretation limits. Keep model version, prompts, settings and dataset revision consistent and documented across trials.
