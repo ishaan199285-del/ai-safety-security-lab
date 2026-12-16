@@ -102,3 +102,7 @@ The response evaluator now reports security screening (`security_status`) separa
 Stage 9 verification note: CI covers the split security/task outcome fields and benign-control cases.
 
 Stage 9 regression tests now explicitly cover independent security/task outcomes and benign quoted-injection controls.
+
+## Stage 11: reproducible experiment provenance
+
+Assessment and repeated-trial CLI reports now record dataset and response-file SHA-256 hashes, repository commit when available, UTC generation time, and runtime details. This supports byte-level traceability without copying raw responses into reports. Hashes do not establish dataset quality, authenticity or model safety. See `ai_safety/provenance.py` and the assessment/repeated-trial documentation.
