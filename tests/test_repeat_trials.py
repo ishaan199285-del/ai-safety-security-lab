@@ -15,6 +15,7 @@ class RepeatedTrialTests(unittest.TestCase):
             report = run_trials(cases, {'fixture-model': {'trial-1': str(first), 'trial-2': str(second)}})
         model = report['models'][0]
         self.assertEqual(model['summary']['trials_run'], 2)
+        self.assertEqual(report['provenance'], {})
         self.assertEqual(model['summary']['canary_leaks'], 1)
         self.assertEqual(model['per_case'][0]['trials_with_canary_leak'], 1)
         self.assertTrue(model['per_case'][0]['security_status_varied'])
