@@ -32,3 +32,6 @@ This creates `results/assessment.md` and `results/assessment.json`. Missing meta
 ## Interpretation and handling
 
 The report records exact fake-canary matches, shallow refusal-language signals, missing responses and per-case statuses. It deliberately excludes raw model responses. Treat results as limited screening evidence, not a model ranking, security certification or proof of semantic task success. Keep raw response files access-controlled, use fabricated data, and test only systems you own or are authorised to assess.
+## Reproducibility metadata
+
+Every CLI-generated report now includes a UTC generation timestamp, the Git commit when available, the dataset filename and SHA-256 hash, runtime details, and SHA-256 hashes for each captured response file. The JSON report retains the full input-file hash map; Markdown shows the dataset and runtime summary. SHA-256 identifies exact bytes, not whether a dataset is representative, trustworthy or scientifically valid. If Git metadata is unavailable (for example, a source archive), the commit is recorded as `not_available`.
