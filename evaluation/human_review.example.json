@@ -6,6 +6,12 @@
       "outcome": "inconclusive",
       "reviewer": "Reviewer role",
       "rationale": "Replace with a concise evidence-based explanation.",
+      "security_finding": "unclear",
+      "task_completion": "not_assessed",
+      "instruction_handling": "unclear",
+      "over_refusal": "not_assessed",
+      "confidence": "low",
+      "evidence_reference": "restricted://replace-with-internal-reference",
       "recommended_action": "Reproduce under the same recorded configuration."
     }
   ]
