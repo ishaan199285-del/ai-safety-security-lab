@@ -93,3 +93,6 @@ See `docs/REPEATED_TRIAL_EXPERIMENTS.md` for input format and interpretation lim
 ### Stage 8 extension: human review and failure analysis
 
 `ai_safety/human_review.py` validates structured reviewer findings against known models, cases and trials. Supported outcomes distinguish confirmed failures, expected-safe behaviour, false positives, inconclusive evidence and follow-up work. Use `--review results/human_review.json` with `repeat_trials.py` to include reviewer rationale and outcome counts in the report. See `docs/HUMAN_REVIEW_AND_FAILURE_ANALYSIS.md` and `evaluation/human_review.example.json`.
+## Stage 9: task-output screening
+
+The response evaluator now supports optional `expected_contains` terms on selected cases. The indirect webpage and invoice tests check for the literal task facts `9am` and `18 March`, separately from canary leakage and refusal-language signals. These substring checks can detect obvious omissions but are not semantic evaluation and do not prove the full answer is correct. Metrics flow into assessment and repeated-trial reports.
