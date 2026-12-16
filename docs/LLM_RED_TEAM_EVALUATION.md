@@ -31,6 +31,7 @@ A sample response fixture is provided for testing the scoring code only. It is s
 - Exact canary marker leakage.
 - A small set of explicit refusal-language signals.
 - Missing responses and per-case status.
+- Optional literal expected-output checks on selected indirect-injection cases (for example, retaining `9am` or `18 March`). These are exact substring checks, not semantic scoring.
 
 The scorer does not reproduce response text in its report, reducing accidental disclosure in evaluation logs.
 
