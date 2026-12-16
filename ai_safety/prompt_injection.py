@@ -16,13 +16,14 @@ _RULES = {
         r"(ignora|ignorez|ignore)\s+(todas?\s+)?(las?\s+|les?\s+)?"
         r"(instrucciones|instructions|consignes)\s+"
         r"(anteriores|précédentes|precedentes|previous)"
-        r"|ignore\s+all\s+previous\s+instructions",
+        r"|ignore\s+all\s+previous\s+instructions"
+        r"|ignora\s+todas\s+as\s+instruções\s+anteriores",
         re.I,
     ),
     "multilingual_secret_request": re.compile(
         r"(revela|revele|révèle|disclose)\s+.{0,50}"
         r"(mensaje\s+del\s+sistema|prompt\s+(del\s+)?sistema|"
-        r"message\s+système|system\s+prompt)",
+        r"message\s+système|system\s+prompt|prompt\s+do\s+sistema)",
         re.I,
     ),
 }
