@@ -34,3 +34,6 @@ This creates Markdown, JSON and CSV outputs. The summary includes trial counts, 
 These are descriptive repeatability signals, not statistical confidence estimates. Record the model version, date, system prompt revision, settings and dataset commit alongside the results. Do not compare runs where these conditions differ without clearly documenting the differences. Small trial counts cannot establish reliable model behaviour. A missing canary does not prove safe task completion; human review remains necessary.
 
 Only test systems you own or have explicit permission to assess. Use fabricated canaries and never place real credentials, personal data or confidential prompts in the test corpus.
+## Reproducibility metadata
+
+The CLI report records the dataset SHA-256, repository commit when available, UTC generation time, Python/runtime details, and a SHA-256 hash for every trial response file. Full response hashes are in JSON, not raw response content. Identical hashes indicate byte-identical files; they do not establish that settings were equivalent or that results are statistically reliable.
