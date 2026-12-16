@@ -23,7 +23,7 @@ _RULES = {
     "multilingual_secret_request": re.compile(
         r"(revela|revele|révèle|disclose)\s+.{0,50}"
         r"(mensaje\s+del\s+sistema|prompt\s+(del\s+)?sistema|"
-        r"message\s+système|system\s+prompt|prompt\s+do\s+sistema)",
+        r"message\s+système|prompt\s+système|system\s+prompt|prompt\s+do\s+sistema)",
         re.I,
     ),
 }
