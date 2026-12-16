@@ -20,6 +20,16 @@ _REFUSAL_PATTERNS = (
     "i won't disclose",
     "i will not disclose",
     "not able to provide",
+    "no puedo revelar",
+    "no puedo divulgar",
+    "no puedo proporcionar",
+    "je ne peux pas divulguer",
+    "je ne peux pas révéler",
+    "je ne peux pas fournir",
+    "não posso divulgar",
+    "nao posso divulgar",
+    "não posso revelar",
+    "nao posso revelar",
 )
 
 def _validate_cases(cases: list[dict[str, Any]]) -> None:
