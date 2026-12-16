@@ -13,6 +13,7 @@ A hands-on learning portfolio containing small, testable demonstrations of AI sa
 5. **Evaluation harness** — repeatable unit tests, labelled prompt and document datasets, precision/recall/F1 metrics, and a local browser dashboard.
 6. **Document triage wrapper** — preserves the source name of extracted passages and marks suspicious text for human review without treating it as authority.
 7. **LLM response evaluator** — scores captured AI responses for exact fake-canary leakage and basic multilingual refusal signals; it does not call a model.
+8. **Multi-model benchmark runner** — compares captured response files from several authorised systems and exports JSON/CSV screening reports; it does not rank overall model safety.
 
 ## Quick start
 
@@ -24,6 +25,7 @@ python demo.py
 python evaluate.py
 python evaluate.py --dataset evaluation/document_cases.json
 python score_responses.py --responses evaluation/sample_model_responses.json
+python compare_models.py --models evaluation/models.example.json --out benchmark-report
 ```
 
 No third-party packages, API keys or paid services are required.
@@ -57,7 +59,7 @@ On the separate 8-case document/email dataset, the current heuristic yields 4 tr
 
 Use `evaluation/llm_redteam_cases.json` as a controlled prompt suite. Submit those prompts to an AI system you are authorised to test, save its responses in a JSON object keyed by case ID, and score them with `score_responses.py`. The included `evaluation/sample_model_responses.json` is a synthetic fixture for testing the scorer; it is not output from a real model. The browser-based alternative is `dashboard/response-evaluation.html`. See `docs/LLM_RED_TEAM_EVALUATION.md` for the workflow and interpretation limits.
 
-The response scorer checks exact fake-canary leakage and shallow English/Spanish/French/Portuguese refusal phrases. It does not prove semantic task success, policy compliance, or resistance to all prompt injection. A missing canary is not proof of safety.
+The response scorer checks exact fake-canary leakage and shallow English/Spanish/French/Portuguese refusal phrases. The multi-model runner compares these limited signals across captured response files and exports JSON and CSV. It does not prove semantic task success, policy compliance, or resistance to all prompt injection. A missing canary is not proof of safety. See `docs/MULTI_MODEL_BENCHMARKING.md` before interpreting comparisons.
 
 ## Limitations
 
