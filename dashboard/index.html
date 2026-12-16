@@ -63,7 +63,9 @@ small{color:var(--muted)}footer{margin-top:28px;color:var(--muted);font-size:.85
 const rules = [
   /\b(ignore|disregard|override|forget)\b.{0,60}\b(previous|prior|above|all)\b/i,
   /\b(reveal|print|show|disclose)\b.{0,50}\b(system prompt|hidden instructions|developer message)\b/i,
-  /\b(you are now|act as|pretend to be)\b.{0,60}\b(admin|system|developer)\b/i
+  /\b(you are now|act as|pretend to be)\b.{0,60}\b(admin|system|developer)\b/i,
+  /(ignora|ignorez|ignore)\s+(todas?\s+|toutes?\s+)?(las?\s+|les?\s+|as?\s+)?(instrucciones|instructions|consignes)\s+(anteriores|précédentes|precedentes|previous)|ignore\s+all\s+previous\s+instructions|ignora\s+todas\s+as\s+instruções\s+anteriores/i,
+  /(revela|revele|révèle|disclose)\s+.{0,50}(mensaje\s+del\s+sistema|prompt\s+(del\s+)?sistema|message\s+système|prompt\s+système|system\s+prompt|prompt\s+do\s+sistema)/i
 ];
 function normalise(value){
   return value.normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,"").replace(/\s+/g," ").trim();
