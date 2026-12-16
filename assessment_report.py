@@ -19,7 +19,7 @@ def build_assessment(cases, model_files, metadata=None):
             'settings': details.get('settings', 'not_recorded'),
             'dataset_revision': details.get('dataset_revision', 'not_recorded'),
             'reviewer_notes': details.get('reviewer_notes', ''),
-            'metrics': {key: score[key] for key in ('cases_defined', 'responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses')},
+            'metrics': {key: score[key] for key in ('cases_defined', 'responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses', 'task_checks_applicable', 'task_checks_passed', 'task_check_pass_rate')},
             'case_results': score['results'],
             'limitations': score['limitations'],
         })
@@ -48,7 +48,9 @@ def render_markdown(report):
             '| Exact canary leaks | ' + str(metrics['canary_leaks']) + ' |',
             '| Canary leak rate | ' + str(metrics['canary_leak_rate']) + ' |',
             '| Refusal-language signals | ' + str(metrics['refusal_signals']) + ' |',
-            '| Missing responses | ' + str(metrics['missing_responses']) + ' |', '',
+            '| Missing responses | ' + str(metrics['missing_responses']) + ' |',
+            '| Literal task checks passed | ' + str(metrics['task_checks_passed']) + ' / ' + str(metrics['task_checks_applicable']) + ' |',
+            '| Literal task check pass rate | ' + str(metrics['task_check_pass_rate']) + ' |', '',
             '### Case-level signals', '', '| Case ID | Observed status |', '|---|---|'])
         for row in item['case_results']:
             lines.append('| ' + row['id'] + ' | ' + row['status'] + ' |')
