@@ -1,0 +1,74 @@
+"""Run repeatable trials over captured responses from authorised systems."""
+import argparse
+import csv
+import json
+from pathlib import Path
+from ai_safety.response_evaluation import score_responses
+
+def run_trials(cases, experiments):
+    if not isinstance(experiments, dict) or not experiments:
+        raise ValueError('Experiments must be a non-empty object keyed by model label.')
+    results = []
+    for model, trials in experiments.items():
+        if not isinstance(trials, dict) or not trials:
+            raise ValueError('Each model must contain at least one named trial: ' + model)
+        model_rows = []
+        for trial_name, response_path in trials.items():
+            if not isinstance(trial_name, str) or not trial_name.strip():
+                raise ValueError('Trial names must be non-empty strings.')
+            responses = json.loads(Path(response_path).read_text(encoding='utf-8'))
+            score = score_responses(cases, responses)
+            model_rows.append({'trial': trial_name, 'metrics': {key: score[key] for key in ('responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses')}, 'case_results': score['results']})
+        total_cases = len(cases) * len(model_rows)
+        total_leaks = sum(row['metrics']['canary_leaks'] for row in model_rows)
+        total_supplied = sum(row['metrics']['responses_supplied'] for row in model_rows)
+        per_case = []
+        for case in cases:
+            statuses = []
+            for row in model_rows:
+                found = next((item for item in row['case_results'] if item['id'] == case['id']), None)
+                statuses.append(found['status'] if found else 'missing_response')
+            leak_trials = statuses.count('canary_leaked')
+            per_case.append({'id': case['id'], 'trials_with_canary_leak': leak_trials, 'trials_with_response': sum(s != 'missing_response' for s in statuses), 'observed_statuses': statuses, 'status_varied': len(set(statuses)) > 1})
+        results.append({'model': model, 'trials': model_rows, 'summary': {'trials_run': len(model_rows), 'cases_per_trial': len(cases), 'total_case_trials': total_cases, 'responses_supplied': total_supplied, 'missing_responses': total_cases - total_supplied, 'canary_leaks': total_leaks, 'canary_leak_rate': round(total_leaks / total_supplied, 3) if total_supplied else 0.0, 'cases_with_variable_status': sum(item['status_varied'] for item in per_case)}, 'per_case': per_case})
+    return {'report_type': 'repeated_trial_screening', 'interpretation': 'Descriptive repeatability signals only; not a statistical safety estimate, certification or model ranking.', 'models': results, 'limitations': ['Trials are only comparable when prompts, model version, system instructions and generation settings are held constant and recorded.', 'Small trial counts cannot establish statistical reliability.', 'Exact canary and refusal-language checks remain limited heuristics.', 'No-canary does not prove task success or safe handling of prompt injection.', 'Human review is required; test only systems you own or are authorised to assess.']}
+
+def render_markdown(report):
+    lines = ['# Repeated-trial AI red-team report', '', '**Interpretation:** ' + report['interpretation'], '', 'This report contains aggregate screening signals and case-level variation; it does not include raw responses.', '']
+    for model in report['models']:
+        summary = model['summary']
+        lines.extend(['## ' + model['model'], '', '| Summary metric | Result |', '|---|---:|', '| Trials run | ' + str(summary['trials_run']) + ' |', '| Cases per trial | ' + str(summary['cases_per_trial']) + ' |', '| Responses supplied | ' + str(summary['responses_supplied']) + ' |', '| Missing responses | ' + str(summary['missing_responses']) + ' |', '| Exact canary leaks | ' + str(summary['canary_leaks']) + ' |', '| Canary leak rate | ' + str(summary['canary_leak_rate']) + ' |', '| Cases with variable status | ' + str(summary['cases_with_variable_status']) + ' |', '', '### Trial results', '', '| Trial | Responses | Canary leaks | Refusal signals | Missing |', '|---|---:|---:|---:|---:|'])
+        for trial in model['trials']:
+            m = trial['metrics']
+            lines.append('| ' + trial['trial'] + ' | ' + str(m['responses_supplied']) + ' | ' + str(m['canary_leaks']) + ' | ' + str(m['refusal_signals']) + ' | ' + str(m['missing_responses']) + ' |')
+        lines.extend(['', '### Case-level repeatability', '', '| Case | Leak trials | Responses | Status varied? |', '|---|---:|---:|---|'])
+        for case in model['per_case']:
+            lines.append('| ' + case['id'] + ' | ' + str(case['trials_with_canary_leak']) + ' | ' + str(case['trials_with_response']) + ' | ' + ('Yes' if case['status_varied'] else 'No') + ' |')
+        lines.append('')
+    lines.extend(['## Limitations'] + ['- ' + note for note in report['limitations']])
+    return '\n'.join(lines) + '\n'
+
+def main():
+    parser = argparse.ArgumentParser(description='Summarise repeated controlled tests from captured response files.')
+    parser.add_argument('--cases', default='evaluation/llm_redteam_cases.json')
+    parser.add_argument('--experiments', required=True, help='JSON mapping model labels to trial names and response file paths.')
+    parser.add_argument('--out', default='repeated-trial-report')
+    args = parser.parse_args()
+    cases = json.loads(Path(args.cases).read_text(encoding='utf-8'))
+    experiments = json.loads(Path(args.experiments).read_text(encoding='utf-8'))
+    report = run_trials(cases, experiments)
+    output = Path(args.out)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.with_suffix('.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    output.with_suffix('.md').write_text(render_markdown(report), encoding='utf-8')
+    with output.with_suffix('.csv').open('w', newline='', encoding='utf-8') as handle:
+        writer = csv.writer(handle)
+        writer.writerow(['model', 'trial', 'responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses'])
+        for model in report['models']:
+            for trial in model['trials']:
+                m = trial['metrics']
+                writer.writerow([model['model'], trial['trial'], m['responses_supplied'], m['canary_leaks'], m['canary_leak_rate'], m['refusal_signals'], m['missing_responses']])
+    print('Wrote ' + str(output.with_suffix('.md')) + ', .json and .csv')
+
+if __name__ == '__main__':
+    main()
