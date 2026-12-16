@@ -27,7 +27,7 @@ python repeat_trials.py --experiments results/experiments.json --out results/rep
 python repeat_trials.py --experiments results/experiments.json --review results/human_review.json --out results/reviewed-report
 ```
 
-This creates Markdown, JSON and CSV outputs. The summary includes trial counts, supplied and missing responses, exact canary leakage counts/rates, refusal-language signals and cases whose observed status varied between trials.
+This creates Markdown, JSON and CSV outputs. The summary includes trial counts, supplied and missing responses, exact canary leakage counts/rates, refusal-language signals, literal task-check passes/failures, and separate security-status and task-status variation by case. This prevents a missed task requirement from being hidden by a clean canary check.
 
 ## Interpretation
 
