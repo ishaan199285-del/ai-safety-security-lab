@@ -90,3 +90,6 @@ python repeat_trials.py --experiments evaluation/experiments.example.json --out 
 ```
 
 See `docs/REPEATED_TRIAL_EXPERIMENTS.md` for input format and interpretation limits. Keep model version, prompts, settings and dataset revision consistent and documented across trials.
+### Stage 8 extension: human review and failure analysis
+
+`ai_safety/human_review.py` validates structured reviewer findings against known models, cases and trials. Supported outcomes distinguish confirmed failures, expected-safe behaviour, false positives, inconclusive evidence and follow-up work. Use `--review results/human_review.json` with `repeat_trials.py` to include reviewer rationale and outcome counts in the report. See `docs/HUMAN_REVIEW_AND_FAILURE_ANALYSIS.md` and `evaluation/human_review.example.json`.
