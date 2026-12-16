@@ -11,6 +11,7 @@ A hands-on learning portfolio containing small, testable demonstrations of AI sa
 3. **Output reliability checks** — uses a transparent lexical-overlap baseline to flag answers for human review.
 4. **Human-oversight gate** — blocks designated consequential actions unless approval is explicitly supplied.
 5. **Evaluation harness** — repeatable unit tests, labelled prompt and document datasets, precision/recall/F1 metrics, and a local browser dashboard.
+6. **Document triage wrapper** — preserves the source name of extracted passages and marks suspicious text for human review without treating it as authority.
 
 ## Quick start
 
