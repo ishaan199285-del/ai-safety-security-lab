@@ -1,0 +1,4 @@
+{
+  "model-a-version": "results/model_a_responses.json",
+  "model-b-version": "results/model_b_responses.json"
+}
