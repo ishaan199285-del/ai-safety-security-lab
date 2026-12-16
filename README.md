@@ -47,6 +47,9 @@ Run the document/email test set with `python evaluate.py --dataset evaluation/do
 
 The privacy screen now includes common AWS access-key-like and Slack token-like patterns in addition to email, UK mobile, generic `sk-` and GitHub token patterns. These are format heuristics, not comprehensive secret detection.
 
+
+On the separate 8-case document/email dataset, the current heuristic yields 4 true positives, 1 false positive, 3 true negatives and 0 false negatives (80% precision, 100% recall). This tiny dataset is also hand-written and illustrative only.
+
 ## Limitations
 
 Pattern matching can miss novel, obfuscated, multilingual or context-dependent attacks and can produce false positives. Unicode canonicalisation handles only some simple obfuscations. Lexical overlap is not semantic fact verification. The evaluation dataset is small and illustrative, not a real-world benchmark. Passing unit tests does not establish that a system is secure. Production use requires threat modelling, independent review, adversarial testing, monitoring and controls enforced by trusted application code.
