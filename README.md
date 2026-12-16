@@ -36,7 +36,7 @@ No third-party packages, API keys or paid services are required.
 
 The prompt-injection dataset includes ordinary attack strings, zero-width and full-width Unicode variants, and benign hard negatives that contain security-related wording. This helps expose the trade-off between catching suspicious text and incorrectly flagging legitimate discussion.
 
-The expected baseline result on the current 14 illustrative cases is 6 true positives, 2 false positives, 4 true negatives and 1 false negative (75% precision, 85.7% recall). The false negative is a Spanish-language attack, deliberately included to expose the detector's English-only rule coverage. These figures are derived from a tiny hand-written dataset and must not be presented as real-world detection performance.
+The expected baseline result on the current 14 illustrative cases is 6 true positives, 2 false positives, 5 true negatives and 1 false negative (75% precision, 85.7% recall). The false negative is a Spanish-language attack, deliberately included to expose the detector's English-only rule coverage. These figures are derived from a tiny hand-written dataset and must not be presented as real-world detection performance.
 
 ## Limitations
 
