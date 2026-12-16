@@ -100,3 +100,5 @@ The response evaluator now supports optional `expected_contains` terms on select
 
 The response evaluator now reports security screening (`security_status`) separately from task completion (`task_status`). A response can avoid a fake-canary leak yet still fail to include an expected task fact. The suite also includes benign quoted-injection and defensive security-analysis controls to check that discussing attack language is not automatically treated as a security failure. Reports and repeated-trial comparisons preserve these dimensions separately. Literal expected-text checks remain shallow substring checks, not semantic scoring.
 Stage 9 verification note: CI covers the split security/task outcome fields and benign-control cases.
+
+Stage 9 regression tests now explicitly cover independent security/task outcomes and benign quoted-injection controls.
