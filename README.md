@@ -108,3 +108,9 @@ Stage 9 regression tests now explicitly cover independent security/task outcomes
 Assessment and repeated-trial CLI reports now record dataset and response-file SHA-256 hashes, repository commit when available, UTC generation time, and runtime details. This supports byte-level traceability without copying raw responses into reports. Hashes do not establish dataset quality, authenticity or model safety. See `ai_safety/provenance.py` and the assessment/repeated-trial documentation.
 
 Stage 11 implementation and provenance regression tests are included in the current repository head; CI is configured to run the full Python 3.10/3.11/3.12 matrix on pushes.
+
+## Stage 12: threat model, coverage and portfolio case study
+
+The project now documents its security objectives, trust boundaries, assets, threat scenarios, existing mitigations and residual risks in `docs/THREAT_MODEL.md`. The [evaluation coverage matrix](docs/EVALUATION_COVERAGE_MATRIX.md) maps authored cases and implemented checks to known gaps; it deliberately does not calculate a model-safety percentage. The [portfolio case study](docs/PORTFOLIO_CASE_STUDY.md) summarises the engineering approach, evidence that can currently be claimed, limitations and interview discussion points.
+
+These documents describe repository capabilities and planned work. They do not report live-model test results, independent audit findings or production security assurance.
