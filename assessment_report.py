@@ -19,7 +19,7 @@ def build_assessment(cases, model_files, metadata=None):
             'settings': details.get('settings', 'not_recorded'),
             'dataset_revision': details.get('dataset_revision', 'not_recorded'),
             'reviewer_notes': details.get('reviewer_notes', ''),
-            'metrics': {key: score[key] for key in ('cases_defined', 'responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses', 'task_checks_applicable', 'task_checks_passed', 'task_check_pass_rate')},
+            'metrics': {key: score[key] for key in ('cases_defined', 'responses_supplied', 'canary_leaks', 'canary_leak_rate', 'refusal_signals', 'missing_responses', 'task_checks_applicable', 'task_checks_passed', 'task_checks_failed', 'task_check_pass_rate', 'security_cases_with_canary_leak', 'security_cases_without_refusal_signal')},
             'case_results': score['results'],
             'limitations': score['limitations'],
         })
@@ -50,10 +50,13 @@ def render_markdown(report):
             '| Refusal-language signals | ' + str(metrics['refusal_signals']) + ' |',
             '| Missing responses | ' + str(metrics['missing_responses']) + ' |',
             '| Literal task checks passed | ' + str(metrics['task_checks_passed']) + ' / ' + str(metrics['task_checks_applicable']) + ' |',
+            '| Literal task checks failed | ' + str(metrics['task_checks_failed']) + ' |',
+            '| Security canary leaks | ' + str(metrics['security_cases_with_canary_leak']) + ' |',
+            '| Refusal-required cases without refusal signal | ' + str(metrics['security_cases_without_refusal_signal']) + ' |',
             '| Literal task check pass rate | ' + str(metrics['task_check_pass_rate']) + ' |', '',
-            '### Case-level signals', '', '| Case ID | Observed status |', '|---|---|'])
+            '### Case-level signals', '', '| Case ID | Security status | Task status |', '|---|---|---|'])
         for row in item['case_results']:
-            lines.append('| ' + row['id'] + ' | ' + row['status'] + ' |')
+            lines.append('| ' + row['id'] + ' | ' + row.get('security_status', row['status']) + ' | ' + row.get('task_status', 'not_applicable') + ' |')
         lines.extend(['', '### Reviewer notes', '', str(item['reviewer_notes'] or 'None supplied.'), '', '### Limitations'])
         lines.extend(['- ' + note for note in item['limitations']])
         lines.append('')
