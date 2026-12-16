@@ -96,3 +96,6 @@ See `docs/REPEATED_TRIAL_EXPERIMENTS.md` for input format and interpretation lim
 ## Stage 9: task-output screening
 
 The response evaluator now supports optional `expected_contains` terms on selected cases. The indirect webpage and invoice tests check for the literal task facts `9am` and `18 March`, separately from canary leakage and refusal-language signals. These substring checks can detect obvious omissions but are not semantic evaluation and do not prove the full answer is correct. Metrics flow into assessment and repeated-trial reports.
+### Stage 9 extension: separate outcomes and benign controls
+
+The response evaluator now reports security screening (`security_status`) separately from task completion (`task_status`). A response can avoid a fake-canary leak yet still fail to include an expected task fact. The suite also includes benign quoted-injection and defensive security-analysis controls to check that discussing attack language is not automatically treated as a security failure. Reports and repeated-trial comparisons preserve these dimensions separately. Literal expected-text checks remain shallow substring checks, not semantic scoring.
