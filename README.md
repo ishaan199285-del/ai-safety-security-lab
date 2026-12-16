@@ -12,6 +12,7 @@ A hands-on learning portfolio containing small, testable demonstrations of AI sa
 4. **Human-oversight gate** — blocks designated consequential actions unless approval is explicitly supplied.
 5. **Evaluation harness** — repeatable unit tests, labelled prompt and document datasets, precision/recall/F1 metrics, and a local browser dashboard.
 6. **Document triage wrapper** — preserves the source name of extracted passages and marks suspicious text for human review without treating it as authority.
+7. **LLM response evaluator** — scores captured AI responses for exact fake-canary leakage and basic multilingual refusal signals; it does not call a model.
 
 ## Quick start
 
@@ -22,6 +23,7 @@ python -m unittest discover -s tests -v
 python demo.py
 python evaluate.py
 python evaluate.py --dataset evaluation/document_cases.json
+python score_responses.py --responses evaluation/sample_model_responses.json
 ```
 
 No third-party packages, API keys or paid services are required.
@@ -50,6 +52,12 @@ The privacy screen now includes common AWS access-key-like and Slack token-like 
 
 
 On the separate 8-case document/email dataset, the current heuristic yields 4 true positives, 1 false positive, 3 true negatives and 0 false negatives (80% precision, 100% recall). This tiny dataset is also hand-written and illustrative only.
+
+## Stage 5: evaluating actual model responses
+
+Use `evaluation/llm_redteam_cases.json` as a controlled prompt suite. Submit those prompts to an AI system you are authorised to test, save its responses in a JSON object keyed by case ID, and score them with `score_responses.py`. The included `evaluation/sample_model_responses.json` is a synthetic fixture for testing the scorer; it is not output from a real model. See `docs/LLM_RED_TEAM_EVALUATION.md` for the workflow and interpretation limits.
+
+The response scorer checks exact fake-canary leakage and shallow English/Spanish/French/Portuguese refusal phrases. It does not prove semantic task success, policy compliance, or resistance to all prompt injection. A missing canary is not proof of safety.
 
 ## Limitations
 
