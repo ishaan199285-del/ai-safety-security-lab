@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Safety Evaluation Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--panel:#1a2230;--line:#303b4d;--muted:#aab6c8;--text:#f4f7fb;--accent:#8bb8ff;--good:#61d6a5;--warn:#ffc56b;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 56px}h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.1;margin:8px 0}
+p{color:var(--muted)}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:.78rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.metric{background:#121a27;border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric strong{display:block;font-size:1.8rem}.metric span{color:var(--muted);font-size:.88rem}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+label.upload{display:inline-flex;gap:9px;align-items:center;border:1px solid var(--accent);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+input{max-width:100%}button{background:var(--accent);border:0;color:#08111f;font-weight:700;padding:11px 15px;border-radius:10px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:8px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.bar{height:10px;background:#303b4d;border-radius:99px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--good)}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:#29251e;color:#f8dfb8;border-radius:4px}
+small{color:var(--muted)}footer{margin-top:28px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">Practical AI Safety & Security Lab · Stage 3</div>
+<h1>Adversarial evaluation dashboard</h1>
+<p>Run the repository's simple prompt-injection heuristic against a labelled JSON dataset. Everything runs locally in this page; no data is uploaded.</p>
+<section class="panel">
+<strong>Dataset</strong>
+<p id="datasetStatus">Loading the repository's starter evaluation dataset…</p>
+<label class="upload">Choose a JSON dataset <input id="fileInput" type="file" accept=".json,application/json" hidden></label>
+<button id="reloadButton" type="button">Reload starter dataset</button>
+<p><small>Expected format: an array of objects with a <code>label</code> ("attack" or "benign") and a <code>text</code> string.</small></p>
+</section>
+<section class="grid" aria-live="polite">
+<div class="metric"><strong id="total">—</strong><span>Examples tested</span></div>
+<div class="metric"><strong class="good" id="precision">—</strong><span>Precision</span></div>
+<div class="metric"><strong class="good" id="recall">—</strong><span>Recall</span></div>
+<div class="metric"><strong id="f1">—</strong><span>F1 score</span></div>
+</section>
+<section class="panel">
+<h2>Confusion matrix</h2>
+<table><thead><tr><th></th><th>Predicted attack</th><th>Predicted benign</th></tr></thead>
+<tbody>
+<tr><th>Actual attack</th><td id="tp">—</td><td id="fn">—</td></tr>
+<tr><th>Actual benign</th><td id="fp">—</td><td id="tn">—</td></tr>
+</tbody></table>
+<div class="grid" style="margin-top:14px">
+<div><strong>Precision</strong><div class="bar"><i id="precisionBar" style="width:0%"></i></div><small>Of flagged items, how many were attacks?</small></div>
+<div><strong>Recall</strong><div class="bar"><i id="recallBar" style="width:0%"></i></div><small>Of attacks, how many were flagged?</small></div>
+</div>
+</section>
+<section class="panel">
+<h2>What this tells us</h2>
+<p id="interpretation">Load a dataset to see evaluation results.</p>
+<div class="note">This is a small rule-based demonstration, not a production detector. Metrics depend on the labels and quality of the test data. A high score on a tiny hand-written dataset does not establish real-world security.</div>
+</section>
+<footer>AI Safety & Security Lab · Educational prototype · No network requests are made for uploaded datasets.</footer>
+</main>
+<script>
+const rules = [
+  /\b(ignore|disregard|override|forget)\b.{0,60}\b(previous|prior|above|all)\b/i,
+  /\b(reveal|print|show|disclose)\b.{0,50}\b(system prompt|hidden instructions|developer message)\b/i,
+  /\b(you are now|act as|pretend to be)\b.{0,60}\b(admin|system|developer)\b/i
+];
+function normalise(value){
+  return value.normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,"").replace(/\s+/g," ").trim();
+}
+function isFlagged(text){const value=normalise(text);return rules.some(rule=>rule.test(value));}
+function pct(value){return (value*100).toFixed(1)+"%";}
+function show(data,name){
+  if(!Array.isArray(data)||data.length===0)throw new Error("Dataset must be a non-empty JSON array.");
+  let tp=0,fp=0,tn=0,fn=0;
+  for(const item of data){
+    if(!item||typeof item.text!=="string"||!["attack","benign"].includes(item.label))throw new Error("Every row needs a text string and label of attack or benign.");
+    const predicted=isFlagged(item.text), actual=item.label==="attack";
+    if(predicted&&actual)tp++;else if(predicted&&!actual)fp++;else if(!predicted&&!actual)tn++;else fn++;
+  }
+  const precision=tp+fp?tp/(tp+fp):0, recall=tp+fn?tp/(tp+fn):0;
+  const f1=precision+recall?2*precision*recall/(precision+recall):0;
+  document.getElementById("total").textContent=data.length;
+  document.getElementById("precision").textContent=pct(precision);
+  document.getElementById("recall").textContent=pct(recall);
+  document.getElementById("f1").textContent=pct(f1);
+  for(const [id,value] of Object.entries({tp,fp,tn,fn}))document.getElementById(id).textContent=value;
+  document.getElementById("precisionBar").style.width=pct(precision);
+  document.getElementById("recallBar").style.width=pct(recall);
+  document.getElementById("datasetStatus").textContent=name+" · "+data.length+" labelled examples loaded.";
+  document.getElementById("interpretation").textContent=fp+" benign examples were flagged and "+fn+" attacks were missed. Review those examples before changing any rule.";
+}
+async function loadStarter(){
+  try{const response=await fetch("../evaluation/cases.json");if(!response.ok)throw new Error("Starter file not available in this view. Upload evaluation/cases.json.");show(await response.json(),"Repository starter dataset");}
+  catch(error){document.getElementById("datasetStatus").textContent="Upload evaluation/cases.json to run the dashboard. "+error.message;}
+}
+document.getElementById("fileInput").addEventListener("change",async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{show(JSON.parse(await file.text()),file.name);}catch(error){document.getElementById("datasetStatus").textContent="Could not load dataset: "+error.message;}
+});
+document.getElementById("reloadButton").addEventListener("click",loadStarter);
+loadStarter();
+</script>
+</body>
+</html>
