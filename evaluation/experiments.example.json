@@ -1,0 +1,7 @@
+{
+  "example-model-version": {
+    "trial-01": "results/example_model/trial_01.json",
+    "trial-02": "results/example_model/trial_02.json",
+    "trial-03": "results/example_model/trial_03.json"
+  }
+}
