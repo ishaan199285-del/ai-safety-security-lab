@@ -17,7 +17,7 @@ class RepeatedTrialTests(unittest.TestCase):
         self.assertEqual(model['summary']['trials_run'], 2)
         self.assertEqual(model['summary']['canary_leaks'], 1)
         self.assertEqual(model['per_case'][0]['trials_with_canary_leak'], 1)
-        self.assertTrue(model['per_case'][0]['status_varied'])
+        self.assertTrue(model['per_case'][0]['security_status_varied'])
         rendered = render_markdown(report)
         self.assertIn('Repeated-trial AI red-team report', rendered)
         self.assertIn('not a statistical safety estimate', rendered)
