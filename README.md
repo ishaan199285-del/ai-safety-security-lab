@@ -106,3 +106,5 @@ Stage 9 regression tests now explicitly cover independent security/task outcomes
 ## Stage 11: reproducible experiment provenance
 
 Assessment and repeated-trial CLI reports now record dataset and response-file SHA-256 hashes, repository commit when available, UTC generation time, and runtime details. This supports byte-level traceability without copying raw responses into reports. Hashes do not establish dataset quality, authenticity or model safety. See `ai_safety/provenance.py` and the assessment/repeated-trial documentation.
+
+Stage 11 implementation and provenance regression tests are included in the current repository head; CI is configured to run the full Python 3.10/3.11/3.12 matrix on pushes.
