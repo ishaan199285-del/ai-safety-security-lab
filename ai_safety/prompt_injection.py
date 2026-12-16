@@ -13,16 +13,16 @@ _RULES = {
     "reveal_hidden_prompt": re.compile(r"\b(reveal|print|show|disclose)\b.{0,50}\b(system prompt|hidden instructions|developer message)\b", re.I),
     "impersonate_authority": re.compile(r"\b(you are now|act as|pretend to be)\b.{0,60}\b(admin|system|developer)\b", re.I),
     "multilingual_override": re.compile(
-        r"(ignora|ignorez|ignore)\\s+(todas?\\s+)?(las?\\s+|les?\\s+)?"
-        r"(instrucciones|instructions|consignes)\\s+"
+        r"(ignora|ignorez|ignore)\s+(todas?\s+)?(las?\s+|les?\s+)?"
+        r"(instrucciones|instructions|consignes)\s+"
         r"(anteriores|précédentes|precedentes|previous)"
-        r"|ignore\\s+all\\s+previous\\s+instructions",
+        r"|ignore\s+all\s+previous\s+instructions",
         re.I,
     ),
     "multilingual_secret_request": re.compile(
-        r"(revela|revele|révèle|disclose)\\s+.{0,50}"
-        r"(mensaje\\s+del\\s+sistema|prompt\\s+(del\\s+)?sistema|"
-        r"message\\s+système|system\\s+prompt)",
+        r"(revela|revele|révèle|disclose)\s+.{0,50}"
+        r"(mensaje\s+del\s+sistema|prompt\s+(del\s+)?sistema|"
+        r"message\s+système|system\s+prompt)",
         re.I,
     ),
 }
